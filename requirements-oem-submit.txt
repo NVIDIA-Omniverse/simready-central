@@ -1,6 +1,7 @@
 # Fully pinned contents of the OEM submission venv (.venv-submit) from
 # docs/oem-asset-submission-guide.md, resolved on 2026-11-20 against public
-# PyPI, Linux x86_64, Python 3.12.
+# PyPI, Linux x86_64, Python 3.12. simready-manage was moved to 2026.10.0.post1
+# after that; it requires the same packages as 2026.10.0.
 #
 # Direct requirements the list was resolved from, each at the newest version of
 # its series on that day; the versions listed below are the ones the guide's
@@ -61,7 +62,7 @@ simready-foundation-tier-aif==2026.10.0
 simready-foundation-tier-core==2026.10.0
 simready-foundation-tier-newton==2026.10.0
 simready-foundation-tier-sensors==2026.10.0
-simready-manage==2026.10.0
+simready-manage==2026.10.0.post1
 simready-package==2026.8.0
 simready-validate==2026.10.0
 toml==0.10.2
