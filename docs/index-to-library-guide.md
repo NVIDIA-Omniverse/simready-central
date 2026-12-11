@@ -96,7 +96,7 @@ per pulled asset below its header. A URL that failed is reported in the log and
 skipped, so a shorter manifest means a missing asset. A `401` on download means
 the dataset is private and you are not logged in.
 
-What one pulled package looks like:
+One possible package layout is shown below. Per-feature validation and benchmark sidecars are optional. When either is absent, report the result as unavailable. The package conformance receipt describes the recorded packaging checks.
 
 ```text
 <LibraryDir>/workspace/
@@ -106,8 +106,8 @@ What one pulled package looks like:
     ├── .metadata/
     │   ├── com.nvidia.simready.packaging.bom.json                 # bill of materials: every file with its hash
     │   ├── com.nvidia.simready.conformance.Package@<version>.json # the packaging profile's result
-    │   ├── <asset>_validation.json             # per-feature validation results
-    │   └── <asset>_benchmark.json              # per-test benchmark results
+    │   ├── <asset>_validation.json             # optional per-feature validation results
+    │   └── <asset>_benchmark.json              # optional per-test benchmark results
     └── simready_usd/                           # the asset's own folder, as submitted
         ├── <asset>.usd                         # root USD; SimReady_Metadata lives here
         ├── payloads/                           # the layers the root USD references
@@ -279,7 +279,7 @@ Every reader is one function in `index_to_library.py`, named in the last column.
 | Field(s) | Source | Read with | Function |
 |---|---|---|---|
 | `source_url`, `owner`, `package.repo_id`, `package.commit` | the submission file | `simready.manage.backends.hf_backend.parse_fixed_url`, the parser `pull` applies to the same lines | `read_submission_urls` |
-| `validation.passed`, `validation.features`, `benchmark.passed`, `benchmark.results` | `manifest.csv`, then `.metadata/<asset>_validation.json` and `.metadata/<asset>_benchmark.json` in each package | `simready.manage.WorkspaceManager.verify()`, which returns one `VerifyResult` per manifest row and runs no tool | `read_sidecars` |
+| `validation.passed`, `validation.features`, `benchmark.passed`, `benchmark.results` | `manifest.csv`, then `.metadata/<asset>_validation.json` and `.metadata/<asset>_benchmark.json` when supplied in that package | `simready.manage.WorkspaceManager.verify()`, which returns one `VerifyResult` per manifest row and runs no tool | `read_sidecars` |
 | `validation.profile`, `validation.profile_version`, `validation.simready_validate_version`, `validation.tier_versions` | the top level of `.metadata/<asset>_validation.json` | `json.load`; `verify()` does not return these | `read_sidecar_header` |
 | `license`, `version`, `package.package_id` | `com.nvidia.simready.packaging.json` | `json.load`; the version is what follows `simready.hf.<namespace>.<dataset>.<asset>.` in the id | `read_packaging`, `package_version` |
 | `usd_author`, `usd_license`, `category`, `asset_type`, `physics_variants`, `usd_metadata` | `SimReady_Metadata` in the root USD's `customLayerData` | `pxr.Sdf.Layer.FindOrOpen`; the same read `simready-manage` uses for its workspace cache. Only the root layer is opened | `find_root_usd`, `read_usd_metadata` |
