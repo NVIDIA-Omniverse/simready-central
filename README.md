@@ -31,9 +31,13 @@ NVIDIA-Omniverse/simready-central
 ├── docs/
 │   ├── index-to-library-guide.md   # Pull a list's packages and browse them locally
 │   └── examples/
-│       ├── index_to_library.py     # Reads the pulled packages into library.json
+│       ├── index_to_library.py     # Pulls the listed packages and reads them into library.json
 │       └── library_page.py         # Renders library.json as a local web page
 ├── requirements-oem-submit.txt     # The pinned tools the guide installs
+├── namespaces/
+│   ├── <Hugging Face namespace>.json  # Namespace card: how the namespace is displayed
+│   ├── <Hugging Face namespace>.logo.png  # Logo: shown beside the display name
+│   └── <Hugging Face namespace>.categories.json  # Category tree: how its assets are arranged
 └── submissions/
     └── <Hugging Face namespace>/
         └── <dataset name>  # Text file containing package-definition URLs
@@ -47,8 +51,22 @@ an immutable URL to a package definition:
 https://huggingface.co/datasets/<namespace>/<dataset>/resolve/<40-character-commit>/<logical-asset-name>/com.nvidia.simready.packaging.json
 ```
 
-The lists are copied here from the dataset after each pull request is merged
-there, and are changed nowhere else.
+A file `namespaces/<namespace>.json` is a namespace card, a JSON object that
+says under which name the packages of that namespace are displayed: a
+`display_name`, with a `url` where the OEM gave one, or `alias_of` naming the
+namespace it is displayed as. A file `namespaces/<namespace>.logo.png` is the
+logo of that namespace, a square PNG image of 128 to 512 pixels a side, kept
+in [Git LFS](https://git-lfs.com); a namespace that is displayed as another
+is shown with that one's logo. A file
+`namespaces/<namespace>.categories.json`
+is a category tree, a JSON array that arranges the assets of that namespace
+and of the namespaces displayed as it: an entry is an asset, written
+`<namespace>/<dataset>/<asset>`, a category, written as an object with its
+name as the one key and an array of entries as the value, or `"*"` for every
+asset the tree does not name.
+
+The lists and the cards are copied here from the dataset after each pull
+request is merged there, and are changed nowhere else.
 
 ## Browsing a list locally
 

@@ -1,0 +1,2 @@
+# A namespace's logo is kept in Git LFS.
+namespaces/*.png filter=lfs diff=lfs merge=lfs -text

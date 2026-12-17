@@ -28,19 +28,25 @@ Discover what is already available before asking the user for anything missing.
 Before touching anything, smoke-test the tools the guide relies on:
 `simready-manage -V` and `python -c "from pxr import Sdf"`, both in the
 activated environment. If the dataset is private, `hf auth whoami` must show an
-account that can read it. A failure here is an environment problem: report it
-against the guide's preconditions and stop; it is never an asset problem.
+account that can read it. Where there is no environment yet, use the
+`.venv-submit` environment of the OEM asset submission guide if the user has
+one, otherwise create it as the guide's *Setup* says, in a folder agreed with
+the user; then repeat the smoke test. Once there is an environment, a failure
+here is an environment problem: report it against the guide's preconditions
+and stop; it is never an asset problem.
 
 ## Inputs
 
-- The submission file, `submissions/<namespace>/<dataset>`.
-- A workspace directory that is empty or was filled by this skill earlier.
+- The submission file, `submissions/<namespace>/<dataset>`, or several of them.
+- A library directory that is empty or does not exist yet.
+- Where there is no environment yet, its folder, `<SimreadyDir>` in the guide:
+  the one that holds the user's `.venv-submit`, or one to create it in.
 - Read access to the dataset: none needed for a public one, a login for a
   private one.
 
 ## Outputs
 
-All inside the workspace:
+All inside the library directory:
 
 - `library.json`, one record per pulled package with the fields the guide's
   *Where each field comes from* lists: source URL, owner, version, license,
@@ -62,6 +68,10 @@ Pull the packages listed in submissions/acme/props into ~/acme-library and show 
 
 ```text
 Which of the assets in this submission file are CC-BY-4.0, and which fail a PhysX feature?
+```
+
+```text
+Show me the assets of this namespace by the categories its owner arranged them in.
 ```
 
 ## Instructions
@@ -88,37 +98,38 @@ Work through these in order.
    from. Do not rely on remembered versions of those details.
 3. Before running anything, give the user a very brief, plain-language summary
    derived from the guide: that the listed packages will be downloaded into a
-   directory of their choosing, roughly how much that is for the number of URLs
-   in the file, that nothing is uploaded or modified, and that the result is a
-   JSON file and a page on their machine. Do not include commands in this
-   overview.
+   directory of their choosing and can be large, that nothing is uploaded or
+   modified, and that the result is a JSON file and a page on their machine.
+   Do not include commands in this overview.
 
 ### Resolve the request
 
-1. Resolve the submission file from the request. If the checkout holds exactly
-   one file under `submissions/`, offer it as the default; otherwise ask.
-2. Resolve the workspace directory. Propose one and confirm it. It must be empty
-   or a workspace this skill filled earlier; never a directory holding other
-   work, since `pull` writes package folders and a manifest into it.
-3. If the workspace already holds `manifest.csv`, offer to reuse it and skip the
-   pull, or to start in a fresh directory. Do not delete anything.
-4. Check free disk space against the number of URLs in the file, using the size
-   the guide gives per asset as the estimate.
-5. Ask nothing that the guide or the checkout already answers.
+1. Resolve the submission file, or files, from the request. If the checkout
+   holds exactly one file under `submissions/`, offer it as the default;
+   otherwise ask. For several files follow the guide's *Several submission
+   files*.
+2. Resolve the library directory. Propose one and confirm it. It must be empty
+   or not exist yet. If it holds an earlier library, propose another directory.
+   Do not delete anything.
+3. Where there is no environment yet, resolve its folder, `<SimreadyDir>` in
+   the guide. Ask whether the user has the `.venv-submit` environment of the
+   OEM asset submission guide, and where; if not, propose a folder to create
+   it in and confirm it.
+4. Ask nothing that the guide or the checkout already answers.
 
 ### Execute with explicit boundaries
 
-1. Follow the guide's steps in order with its commands. Pull with `--no-convert`,
-   as the guide does; do not repackage, re-validate, re-benchmark or upload
-   anything.
+1. Follow the guide's steps in order with its commands. Do not pull another
+   way, and do not repackage, re-validate, re-benchmark or upload anything.
 2. Treat the pulled packages as read-only. The library and the page are the only
    files this skill produces, plus the review report the reader writes as a side
-   effect, all inside the workspace.
+   effect, all inside the library directory.
 3. When a record lists items under `missing`, or the library names assets that
    were not pulled, report them as findings about the assets or the download.
    Do not patch a record, invent a value, or fetch the file another way.
 4. Compare the number of records against the number of URLs in the submission
-   file and report any difference with the reason the tool logged.
+   file and report any difference: the older versions the library lists, which
+   are not pulled, and for the rest the reason the tool logged.
 5. Preserve command output for diagnosis without exposing credentials.
 
 ### Report
@@ -129,9 +140,15 @@ From `library.json`, not from memory:
    command from the guide.
 2. How many assets there are, and how many carry each license, with the package
    definition's license as the count and the USD spelling noted when it differs.
-3. The validation failures grouped by feature, using the display names in the
-   records, and the benchmark tests that failed or were skipped per engine.
+3. The validation failures grouped by feature, from the records'
+   `failed_features` and using the display names in the records; apart from
+   them the features under `optional_features_not_met`, which miss optional
+   requirements only and fail nothing; and the benchmark tests that did not
+   pass or were skipped, per engine.
 4. Every asset with a non-empty `missing` list, and what it lacks.
+5. Where an owner arranges its assets in categories, the categories in the
+   order of `namespaces.<namespace>.categories` and how many assets each
+   holds, from the records' `places`.
 
 When the user asks a question about the assets, answer it from the records and
 say which fields the answer came from, so they can repeat it on the page or on
@@ -160,7 +177,7 @@ the JSON.
 - A `ModuleNotFoundError` for `simready` or `pxr` means the scripts ran outside
   the environment; activate it and run again.
 - Tiles without pictures after the page was moved: keep `library.html` next to
-  `library.json` inside the workspace, or serve the workspace over HTTP.
+  `library.json` inside the library directory, or serve that directory over HTTP.
 
 ## Supported versions
 
